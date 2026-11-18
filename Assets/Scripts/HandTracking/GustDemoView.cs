@@ -62,11 +62,11 @@ public sealed class GustDemoView : MonoBehaviour
         var aspect = image.GetComponent<UnityEngine.UI.AspectRatioFitter>();
         if (aspect != null) aspect.aspectMode = UnityEngine.UI.AspectRatioFitter.AspectMode.None;
         var rect = image.rectTransform;
-        rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0,1);
-        rect.anchoredPosition = new Vector2(16,-16);
+        rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(1,0);
+        rect.anchoredPosition = new Vector2(-16,16);
         float ratio = preview.cameraBridge != null && preview.cameraBridge.CameraTexture != null
             ? (float)preview.cameraBridge.CameraTexture.width / preview.cameraBridge.CameraTexture.height : 16f/9f;
-        rect.sizeDelta = new Vector2(260,260/ratio);
+        rect.sizeDelta = new Vector2(200,200/ratio);
         image.raycastTarget = false;
     }
 }

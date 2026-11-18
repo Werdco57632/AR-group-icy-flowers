@@ -56,9 +56,9 @@ public static class PointingGustSetup
         if (preview != null && preview.preview != null)
         {
             var rect = preview.preview.rectTransform;
-            rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0,1);
-            rect.anchoredPosition = new Vector2(16,-16);
-            rect.sizeDelta = new Vector2(260,146);
+            rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(1,0);
+            rect.anchoredPosition = new Vector2(-16,16);
+            rect.sizeDelta = new Vector2(200,112.5f);
             var aspect = preview.preview.GetComponent<UnityEngine.UI.AspectRatioFitter>();
             if (aspect != null) aspect.aspectMode = UnityEngine.UI.AspectRatioFitter.AspectMode.WidthControlsHeight;
             preview.preview.raycastTarget = false;
