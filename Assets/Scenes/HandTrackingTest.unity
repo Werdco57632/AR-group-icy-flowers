@@ -880,7 +880,7 @@ MonoBehaviour:
   maximumRiseSpeed: 10
   cooldown: 1.5
   windSprite: {fileID: 21300000, guid: fbaa7c50e04bbf04a8650bc192b341bc, type: 3}
-  keyboardPreview: 1
+  keyboardPreview: 0
   previewKey: 103
 --- !u!1 &941361695
 GameObject:

@@ -10,12 +10,20 @@ This work lives in the separate `TeamGame` Git checkout, on local branch `pointi
 
 The branch starts from current main (`ea46cc6`) and integrates the published hand-tracking branch (`bc2bf58`, November 15) and platforming branch (`b76d889`). The reference video shows additional rotation/placement code that is not in those published branches. This feature uses the published 3D Rigidbody player and exposes a reusable event hook for the forthcoming controller.
 
-## Try it
+## Show the gesture ability
 
-- Open `Assets/Scenes/PointingGustDemo.unity` when generated, then press Play.
-- Move with A/D or arrow keys, jump with Space, and press **G** to preview the gust without a camera. The higher platforms require the extra lift.
-- The playground is a keyboard preview. For real recognition, use the configured `HandTrackingTest` scene with a working Vuforia camera. `Level1_Village` supports G and can receive a `HandGestures` source once its camera/recognizer is integrated.
-- If the scene has not been generated, choose **Tools → Gestures → Create Pointing Gust Playground**. For another player scene, choose **Tools → Gestures → Add Pointing Gust to Current Player**, then save the scene.
+1. Open the TeamGame project and `Assets/Scenes/PointingGustDemo.unity`, then press Play. The demo includes the existing Vuforia camera, MediaPipe HandLocator, HandGestures, and a visible camera preview.
+2. Keep your hand inside the camera view. Curl the middle/ring/pinky/thumb and point your index finger upward steadily for about 0.15 seconds.
+3. Show the wind spirit appearing under the player and lifting them. Lower your hand and repeat after the cooldown. Holding one pose does not continually retrigger it.
+4. For the presentation, show the Console's POINTING message, the UpwardGust component's lift/duration/cooldown fields, and the passing gesture/physics tests.
+
+Keyboard activation is disabled by default in the saved scenes. The optional Keyboard Preview checkbox on UpwardGust is a development aid; it is not the intended gesture control. Movement/jump controls still belong to the existing player controller.
+
+If the camera preview is blank or there are Vuforia/camera errors, the physical gesture demonstration is not ready yet. Check camera permission, the Vuforia camera configuration, and the Console before presenting. Native physics and event wiring were tested; actual hand recognition needs a person in front of the camera.
+
+A short presentation explanation: “I connected the pointing-up gesture event to an upward gust. It displays a wind spirit, lifts the player without taking over sideways movement, uses a cooldown to prevent repeated firing, and stops during death or respawn.”
+
+If a scene needs rebuilding, choose **Tools → Gestures → Create Pointing Gust Playground**. For another player scene, choose **Tools → Gestures → Add Pointing Gust to Current Player**, assign the HandGestures source, then save.
 
 ## Connect the newer controller
 

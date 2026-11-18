@@ -21,6 +21,7 @@ public static class PointingGustSetup
     {
         var gust = player.GetComponent<UpwardGust>() ?? Undo.AddComponent<UpwardGust>(player);
         gust.SetWindSprite(AssetDatabase.LoadAssetAtPath<Sprite>(WindPath));
+        gust.SetKeyboardPreview(false);
         var binding = player.GetComponent<PointingGustBinding>() ?? Undo.AddComponent<PointingGustBinding>(player);
         binding.Configure(gestures);
         EditorUtility.SetDirty(gust);
@@ -42,7 +43,26 @@ public static class PointingGustSetup
     public static void CreatePlayground()
     {
         if (!Application.isBatchMode && !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
-        var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+        // Copy the working recognition scene so its camera/bridge/landmarker references stay intact.
+        var scene = EditorSceneManager.OpenScene("Assets/Scenes/HandTrackingTest.unity");
+        EditorSceneManager.SaveScene(scene, "Assets/Scenes/PointingGustDemo.unity");
+        foreach (var root in scene.GetRootGameObjects())
+        {
+            if (root.GetComponent<PlayerMovement>() != null || root.GetComponent<CameraFollow>() != null ||
+                root.GetComponent<deathzone>() != null || root.name.StartsWith("ground"))
+                Object.DestroyImmediate(root);
+        }
+        var preview = Object.FindFirstObjectByType<VuforiaCameraPreview>();
+        if (preview != null && preview.preview != null)
+        {
+            var rect = preview.preview.rectTransform;
+            rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0,1);
+            rect.anchoredPosition = new Vector2(16,-16);
+            rect.sizeDelta = new Vector2(260,146);
+            var aspect = preview.preview.GetComponent<UnityEngine.UI.AspectRatioFitter>();
+            if (aspect != null) aspect.aspectMode = UnityEngine.UI.AspectRatioFitter.AspectMode.WidthControlsHeight;
+            preview.preview.raycastTarget = false;
+        }
         var cameraObject = new GameObject("Main Camera", typeof(Camera), typeof(AudioListener));
         cameraObject.tag = "MainCamera";
         cameraObject.transform.position = new Vector3(2, 3.2f, -14);
@@ -74,13 +94,13 @@ public static class PointingGustSetup
         follow.player = player.transform; follow.offset = new Vector3(2, 3, -14);
         var perish = player.AddComponent<playerPerish>();
         perish.animator = animator; perish.cameraFollow = follow;
-        Install(player, null);
+        Install(player, Object.FindFirstObjectByType<HandGestures>());
         var deathZone = new GameObject("Death zone", typeof(BoxCollider), typeof(deathzone));
         deathZone.transform.position = new Vector3(0,-7,0);
         deathZone.GetComponent<BoxCollider>().size = new Vector3(200,1,5);
         deathZone.GetComponent<BoxCollider>().isTrigger = true;
-        Label("G = upward gust     A/D = move     Space = jump", new Vector3(-5,8.7f,0), .095f);
-        Label("Ride the wind to the higher platforms", new Vector3(-3,7.7f,0), .08f);
+        Label("Point your index finger UP to summon the wind", new Vector3(-5,8.7f,0), .095f);
+        Label("Curl your other fingers. Lower your hand to try again.", new Vector3(-4.5f,7.7f,0), .08f);
         EditorSceneManager.SaveScene(scene, "Assets/Scenes/PointingGustDemo.unity");
         AssetDatabase.SaveAssets();
     }

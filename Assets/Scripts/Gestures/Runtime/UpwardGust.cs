@@ -13,7 +13,7 @@ namespace IcyFlowers.Gestures
         [SerializeField, Min(0)] float cooldown = 1.5f;
         [Header("Presentation")]
         [SerializeField] Sprite windSprite;
-        [SerializeField] bool keyboardPreview = true;
+        [SerializeField] bool keyboardPreview = false;
         [SerializeField] KeyCode previewKey = KeyCode.G;
 
         Rigidbody body;
@@ -30,6 +30,7 @@ namespace IcyFlowers.Gestures
         }
 
         public void SetWindSprite(Sprite sprite) { windSprite = sprite; }
+        public void SetKeyboardPreview(bool enabled) { keyboardPreview = enabled; }
         public void ActivateGust() { TryActivate(); }
 
         public bool TryActivate()
