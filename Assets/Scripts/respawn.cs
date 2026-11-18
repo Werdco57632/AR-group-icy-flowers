@@ -14,6 +14,7 @@ public class PlayerRespawn : MonoBehaviour
 
     public void Respawn()
     {
+        GetComponent<IcyFlowers.Gestures.UpwardGust>()?.CancelGust();
         // Stop movement before teleporting
         rb.linearVelocity = Vector3.zero;
         rb.angularVelocity = Vector3.zero;

@@ -172,7 +172,7 @@ namespace Mediapipe.Unity.Sample.HandLandmarkDetection
             }
             else
             {
-				gestures.ProcessHand(default);
+				gestures?.ProcessHand(default);
               _handLandmarkerResultAnnotationController?.DrawNow(default);
             }
             break;
