@@ -14,6 +14,7 @@ namespace IcyFlowers.Gestures
         {
             var windObject = new GameObject("Rising wind", typeof(SpriteRenderer));
             windObject.transform.SetParent(transform, false);
+            windObject.layer = gameObject.layer;
             wind = windObject.GetComponent<SpriteRenderer>();
             wind.sprite = windSprite;
             wind.sortingOrder = 5;
@@ -23,6 +24,7 @@ namespace IcyFlowers.Gestures
 
             var orb = new GameObject("Wind spirit", typeof(SpriteRenderer));
             orb.transform.SetParent(transform, false);
+            orb.layer = gameObject.layer;
             face = orb.GetComponent<SpriteRenderer>();
             face.sortingOrder = 6;
             faceTexture = new Texture2D(64, 64, TextureFormat.RGBA32, false);

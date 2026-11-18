@@ -45,6 +45,7 @@ namespace IcyFlowers.Gestures
             {
                 var effect = new GameObject("Pointing up - wind spirit");
                 effect.transform.SetParent(transform, false);
+                effect.layer = gameObject.layer;
                 visual = effect.AddComponent<GustVisual>();
                 visual.Initialize(windSprite);
             }
