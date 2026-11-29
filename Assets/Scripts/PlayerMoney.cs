@@ -4,24 +4,36 @@ using TMPro;
 public class PlayerMoney : MonoBehaviour
 {
     [Header("Economy Settings")]
-    public float scoreToMonsRate = 0.1f;
+    public int pointsPerSecond = 10;
+    public int pointsPerMon = 100;
+    public int pointsPerUnusedGesture = 200;
+    public int pointsLostPerDeath = 500;
+    public int pointsPerRewardMon = 100;
 
     [Range(0f, 1f)]
     public float deathPenalty = 0.1f;
 
-    public int maximumTimeBonus = 100;
-
     [Header("Money")]
-    public int levelMons = 0;
-    public int walletMons = 0;
+    public int levelMons;
+    public int walletMons;
+
+    [Header("McDeath Insurance")]
+    public bool hasInsurance;
+    public int insuredDeaths;
+    public int uninsuredDeaths;
 
     [Header("Level Results")]
-    public int scoreBonus = 0;
-    public int timeBonus = 0;
-    public int totalMonsEarned = 0;
-    public int totalMonsLost = 0;
-    public int finalReward = 0;
-    public bool rewardsCollected = false;
+    public int combatScore;
+    public int timeBonus;
+    public int monsBonus;
+    public int unusedGestures;
+    public int gestureBonus;
+    public int deathScorePenalty;
+    public int totalScore;
+    public int totalMonsEarned;
+    public int totalMonsLost;
+    public int finalReward;
+    public bool rewardsCollected;
 
     [Header("References")]
     public PlayerCombo playerCombo;
@@ -30,7 +42,7 @@ public class PlayerMoney : MonoBehaviour
 
     private bool wasDead;
 
-    void Start()
+    void Awake()
     {
         if (playerCombo == null)
             playerCombo = GetComponent<PlayerCombo>();
@@ -38,12 +50,23 @@ public class PlayerMoney : MonoBehaviour
         if (playerHealth == null)
             playerHealth = GetComponent<PlayerHealth>();
 
+        walletMons = PlayerPrefs.GetInt("WalletMons", 0);
+
+        hasInsurance =
+            PlayerPrefs.GetInt("McDeathInsurance", 0) == 1;
+
         levelMons = 0;
+        insuredDeaths = 0;
+        uninsuredDeaths = 0;
+        totalMonsEarned = 0;
+        totalMonsLost = 0;
+        unusedGestures = 0;
+        gestureBonus = 0;
+        rewardsCollected = false;
+    }
 
-        walletMons = PlayerPrefs.GetInt(
-            "WalletMons", 0
-        );
-
+    void Start()
+    {
         UpdateMoneyUI();
     }
 
@@ -55,9 +78,7 @@ public class PlayerMoney : MonoBehaviour
         if (playerHealth != null)
         {
             if (playerHealth.isDead && !wasDead)
-            {
                 ApplyDeathPenalty();
-            }
 
             wasDead = playerHealth.isDead;
         }
@@ -78,10 +99,54 @@ public class PlayerMoney : MonoBehaviour
         UpdateMoneyUI();
     }
 
+    public bool SpendMons(int amount)
+    {
+        if (amount < 0 || walletMons < amount)
+            return false;
+
+        walletMons -= amount;
+
+        SaveEconomy();
+        UpdateMoneyUI();
+
+        return true;
+    }
+
+    public bool BuyInsurance(int price)
+    {
+        if (hasInsurance)
+            return false;
+
+        if (!SpendMons(price))
+            return false;
+
+        hasInsurance = true;
+
+        SaveEconomy();
+
+        Debug.Log("McDeath Insurance activated!");
+
+        return true;
+    }
+
     public void ApplyDeathPenalty()
     {
         if (rewardsCollected)
             return;
+
+        if (hasInsurance)
+        {
+            hasInsurance = false;
+            insuredDeaths++;
+
+            SaveEconomy();
+
+            Debug.Log("McDeath Insurance redeemed!");
+
+            return;
+        }
+
+        uninsuredDeaths++;
 
         int lostMons = Mathf.CeilToInt(
             levelMons * deathPenalty
@@ -94,69 +159,90 @@ public class PlayerMoney : MonoBehaviour
         levelMons -= lostMons;
         totalMonsLost += lostMons;
 
-        Debug.Log(
-            "McDeath Tax: -" + lostMons + " MONS!"
-        );
+        Debug.Log("McDeath Tax: -" + lostMons + " MONS!");
 
         UpdateMoneyUI();
     }
 
-    public void CompleteLevel(LevelTimer timer)
+    public void CompleteLevel(
+        LevelTimer timer,
+        int remainingGestures = 0)
     {
         if (rewardsCollected)
             return;
 
-        // Convert score into mons
-        if (playerCombo != null)
-        {
-            scoreBonus = Mathf.FloorToInt(
-                playerCombo.totalScore *
-                Mathf.Max(0f, scoreToMonsRate)
-            );
-        }
+        combatScore = playerCombo != null
+            ? playerCombo.totalScore
+            : 0;
 
-        // Calculate percentage-based time bonus
-        float timePercentage = 0f;
+        int remainingSeconds = timer != null
+            ? timer.GetRemainingSeconds()
+            : 0;
 
-        if (timer != null && timer.startingTime > 0f)
-        {
-            timePercentage = Mathf.Clamp01(
-                timer.remainingTime / timer.startingTime
-            );
-        }
-
-        timeBonus = Mathf.FloorToInt(
-            Mathf.Max(0, maximumTimeBonus) *
-            timePercentage
+        unusedGestures = Mathf.Max(
+            0, remainingGestures
         );
 
-        // Combine all three sources of money
-        finalReward = levelMons + scoreBonus + timeBonus;
+        timeBonus = remainingSeconds *
+            Mathf.Max(0, pointsPerSecond);
+
+        monsBonus = levelMons *
+            Mathf.Max(0, pointsPerMon);
+
+        gestureBonus = unusedGestures *
+            Mathf.Max(0, pointsPerUnusedGesture);
+
+        deathScorePenalty = uninsuredDeaths *
+            Mathf.Max(0, pointsLostPerDeath);
+
+        totalScore = Mathf.Max(
+            0,
+            combatScore +
+            timeBonus +
+            monsBonus +
+            gestureBonus -
+            deathScorePenalty
+        );
+
+        finalReward = totalScore /
+            Mathf.Max(1, pointsPerRewardMon);
 
         walletMons += finalReward;
 
         rewardsCollected = true;
         levelMons = 0;
 
-        PlayerPrefs.SetInt("WalletMons", walletMons);
-        PlayerPrefs.Save();
+        SaveEconomy();
+        UpdateMoneyUI();
 
-        Debug.Log("COLLECTED MONS: " + totalMonsEarned);
-        Debug.Log("McDEATH TAX: -" + totalMonsLost);
-        Debug.Log("SCORE BONUS: +" + scoreBonus);
-        Debug.Log("TIME BONUS: +" + timeBonus);
+        Debug.Log("COMBAT SCORE: " + combatScore);
+        Debug.Log("TIME BONUS: " + timeBonus);
+        Debug.Log("MONS BONUS: " + monsBonus);
+        Debug.Log("GESTURE BONUS: " + gestureBonus);
+        Debug.Log("DEATH PENALTY: -" + deathScorePenalty);
+        Debug.Log("TOTAL SCORE: " + totalScore);
         Debug.Log("FINAL REWARD: " + finalReward);
         Debug.Log("WALLET: " + walletMons);
+    }
 
-        UpdateMoneyUI();
+    public void SaveEconomy()
+    {
+        PlayerPrefs.SetInt(
+            "WalletMons", walletMons
+        );
+
+        PlayerPrefs.SetInt(
+            "McDeathInsurance",
+            hasInsurance ? 1 : 0
+        );
+
+        PlayerPrefs.Save();
     }
 
     void UpdateMoneyUI()
     {
         if (moneyText != null)
-        {
             moneyText.text = "MONS: " + levelMons;
-        }
     }
 
     [ContextMenu("Test Add 100 Mons")]
@@ -164,5 +250,47 @@ public class PlayerMoney : MonoBehaviour
     {
         if (Application.isPlaying)
             AddMons(100);
+    }
+
+    [ContextMenu("Test Add 100 Wallet Mons")]
+    void TestAddWalletMons()
+    {
+        if (!Application.isPlaying)
+            return;
+
+        walletMons += 100;
+        SaveEconomy();
+    }
+
+    [ContextMenu("Test Grant Insurance")]
+    void TestGrantInsurance()
+    {
+        if (!Application.isPlaying)
+            return;
+
+        hasInsurance = true;
+        SaveEconomy();
+    }
+
+    [ContextMenu("Test Remove Insurance")]
+    void TestRemoveInsurance()
+    {
+        if (!Application.isPlaying)
+            return;
+
+        hasInsurance = false;
+        SaveEconomy();
+    }
+
+    [ContextMenu("Test Reset Wallet")]
+    void TestResetWallet()
+    {
+        if (!Application.isPlaying)
+            return;
+
+        walletMons = 0;
+        hasInsurance = false;
+
+        SaveEconomy();
     }
 }

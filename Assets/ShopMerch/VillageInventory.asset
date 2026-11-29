@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d57ec23af48b8d84eb4b1b59f613fefd, type: 3}
+  m_Name: VillageInventory
+  m_EditorClassIdentifier: Assembly-CSharp::ShopInventory
+  completedLevelID: Village
+  merchandise:
+  - {fileID: 11400000, guid: 73e73baa5b574544ba5bdc1632b39931, type: 2}
+  - {fileID: 11400000, guid: 39f0d3f0100a24a47ae149923d2cb983, type: 2}
+  - {fileID: 11400000, guid: 8fb53b003fe687f4498d3bf9d4e3fa33, type: 2}
+  - {fileID: 11400000, guid: dc71edf89c507354fb5c951555612274, type: 2}

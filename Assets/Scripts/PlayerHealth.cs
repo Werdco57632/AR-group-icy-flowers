@@ -7,6 +7,9 @@ public class PlayerHealth : MonoBehaviour
     public int maxHealth = 3;
     public int currentHealth;
 
+    [Header("Colored Pencils")]
+    public int coloredPencils = 0;
+
     [Header("Invincibility Settings")]
     public float invincibilityDuration = 1.5f;
     public float flashInterval = 0.1f;
@@ -44,11 +47,21 @@ public class PlayerHealth : MonoBehaviour
         if (playerCombo != null)
             playerCombo.LoseCombo();
 
+        // Consume colored pencils first
+        int absorbedDamage = Mathf.Min(
+            coloredPencils, damage
+        );
+
+        coloredPencils -= absorbedDamage;
+        damage -= absorbedDamage;
+
+        // Remaining damage affects regular hearts
         currentHealth = Mathf.Max(
             0, currentHealth - damage
         );
 
         Debug.Log("Sketchsia HP: " + currentHealth);
+        Debug.Log("Colored Pencils: " + coloredPencils);
 
         if (currentHealth <= 0)
         {
@@ -59,6 +72,31 @@ public class PlayerHealth : MonoBehaviour
         BeginInvincibility();
 
         return true;
+    }
+
+    public void AddColoredPencils(int amount)
+    {
+        if (isDead || amount <= 0)
+            return;
+
+        coloredPencils += amount;
+
+        Debug.Log("BONUS HP! +" + amount);
+    }
+
+    public void ClearColoredPencils()
+    {
+        coloredPencils = 0;
+    }
+
+    public void Heal(int amount)
+    {
+        if (isDead || amount <= 0)
+            return;
+
+        currentHealth = Mathf.Min(
+            maxHealth, currentHealth + amount
+        );
     }
 
     void BeginInvincibility()
@@ -126,6 +164,8 @@ public class PlayerHealth : MonoBehaviour
         isDead = true;
         currentHealth = 0;
 
+        ClearColoredPencils();
+
         Debug.Log("Sketchsia McDied!");
     }
 
@@ -133,6 +173,8 @@ public class PlayerHealth : MonoBehaviour
     {
         currentHealth = maxHealth;
         isDead = false;
+
+        ClearColoredPencils();
 
         BeginInvincibility();
 
@@ -144,5 +186,19 @@ public class PlayerHealth : MonoBehaviour
     {
         if (Application.isPlaying)
             TakeDamage(1);
+    }
+
+    [ContextMenu("Test Add Colored Pencil")]
+    void TestAddColoredPencil()
+    {
+        if (Application.isPlaying)
+            AddColoredPencils(1);
+    }
+
+    [ContextMenu("Test Heal")]
+    void TestHeal()
+    {
+        if (Application.isPlaying)
+            Heal(1);
     }
 }

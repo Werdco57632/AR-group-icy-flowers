@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 985e61ec6626836478139c7e14f365a6, type: 3}
+  m_Name: ExtraTime
+  m_EditorClassIdentifier: Assembly-CSharp::ShopItemData
+  itemName: Extra Time
+  description: This is Tim. He gives you an extra 30s to finish a level.
+  itemSprite: {fileID: 21300000, guid: 3203f6f8a51d86a46bdc4355cec4539f, type: 3}
+  itemType: 3
+  gestureType: 0
+  price: 10
+  quantity: 1
