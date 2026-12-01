@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.EventSystems;
 using TMPro;
 
 public class NPCDialogue : MonoBehaviour
@@ -7,6 +8,7 @@ public class NPCDialogue : MonoBehaviour
     public Transform player;
     public float interactionDistance = 2f;
     public KeyCode interactionKey = KeyCode.UpArrow;
+    public Camera gameCamera;
 
     [Header("UI References")]
     public GameObject triangle;
@@ -32,6 +34,9 @@ public class NPCDialogue : MonoBehaviour
 
         if (player != null)
             playerHealth = player.GetComponent<PlayerHealth>();
+
+        if (gameCamera == null)
+            gameCamera = Camera.main;
     }
 
     void Update()
@@ -78,8 +83,78 @@ public class NPCDialogue : MonoBehaviour
 
         triangle.SetActive(inRange);
 
-        if (inRange && Input.GetKeyDown(interactionKey))
+        if (!inRange)
+            return;
+
+        if (Input.GetKeyDown(interactionKey))
+        {
             Interact();
+            return;
+        }
+
+        CheckTap();
+    }
+
+    void CheckTap()
+    {
+        // Mobile touchscreen
+        if (Input.touchCount > 0)
+        {
+            for (int i = 0; i < Input.touchCount; i++)
+            {
+                Touch touch = Input.GetTouch(i);
+
+                if (touch.phase != TouchPhase.Began)
+                    continue;
+
+                if (EventSystem.current != null &&
+                    EventSystem.current.IsPointerOverGameObject(
+                        touch.fingerId))
+                    continue;
+
+                if (TryTapNPC(touch.position))
+                    return;
+            }
+
+            return;
+        }
+
+        // Mouse support for testing
+        if (Input.GetMouseButtonDown(0))
+        {
+            if (EventSystem.current != null &&
+                EventSystem.current.IsPointerOverGameObject())
+                return;
+
+            TryTapNPC(Input.mousePosition);
+        }
+    }
+
+    bool TryTapNPC(Vector2 screenPosition)
+    {
+        if (gameCamera == null)
+            return false;
+
+        Ray ray = gameCamera.ScreenPointToRay(screenPosition);
+
+        if (Physics.Raycast(
+            ray,
+            out RaycastHit hit,
+            Mathf.Infinity,
+            Physics.DefaultRaycastLayers,
+            QueryTriggerInteraction.Collide))
+        {
+            NPCDialogue tappedNPC =
+                hit.collider.GetComponentInParent<NPCDialogue>();
+
+            if (tappedNPC == this)
+            {
+                Interact();
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public void Interact()
@@ -130,8 +205,11 @@ public class NPCDialogue : MonoBehaviour
         Time.timeScale = 0f;
     }
 
-    void NextLine()
+    public void NextLine()
     {
+        if (!isTalking)
+            return;
+
         currentLine++;
 
         if (currentLine >= dialogueLines.Length)

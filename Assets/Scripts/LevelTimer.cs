@@ -1,6 +1,7 @@
 using UnityEngine;
 using TMPro;
 using UnityEngine.Events;
+using System.Collections;
 
 public class LevelTimer : MonoBehaviour
 {
@@ -23,10 +24,17 @@ public class LevelTimer : MonoBehaviour
     public float pulseAmount = 0.15f;
     public float pulseSpeed = 8f;
 
+    [Header("Warning Sound")]
+    public float warningSoundDuration = 3f;
+
     [Header("Events")]
     public UnityEvent onTimeExpired;
 
     private Vector3 originalScale;
+
+    private AudioSource warningAudioSource;
+    private Coroutine warningSoundCoroutine;
+    private bool warningPlayed = false;
 
     void Start()
     {
@@ -36,6 +44,15 @@ public class LevelTimer : MonoBehaviour
 
         if (timerText != null)
             originalScale = timerText.transform.localScale;
+
+        // Dedicated AudioSource for the timer warning.
+        warningAudioSource =
+            gameObject.AddComponent<AudioSource>();
+
+        warningAudioSource.playOnAwake = false;
+        warningAudioSource.loop = false;
+        warningAudioSource.spatialBlend = 0f;
+        warningAudioSource.volume = 0.8f;
 
         UpdateTimerUI();
     }
@@ -56,6 +73,8 @@ public class LevelTimer : MonoBehaviour
             isRunning = false;
             timeExpired = true;
 
+            StopWarningSound();
+
             UpdateTimerUI();
 
             Debug.Log("Aw, man.");
@@ -65,7 +84,61 @@ public class LevelTimer : MonoBehaviour
             return;
         }
 
+        // Play the warning once per countdown.
+        if (remainingTime <= warningTime &&
+            !warningPlayed &&
+            Time.timeScale > 0f)
+        {
+            PlayWarningSound();
+        }
+
         UpdateTimerUI();
+    }
+
+    void PlayWarningSound()
+    {
+        warningPlayed = true;
+
+        if (SoundManager.Instance == null ||
+            warningAudioSource == null)
+            return;
+
+        AudioClip warningClip =
+            SoundManager.Instance.timerWarning;
+
+        if (warningClip == null)
+            return;
+
+        warningAudioSource.clip = warningClip;
+        warningAudioSource.Play();
+
+        warningSoundCoroutine =
+            StartCoroutine(WarningSoundCountdown());
+    }
+
+    IEnumerator WarningSoundCountdown()
+    {
+        // Use real-world seconds, even during pauses.
+        yield return new WaitForSecondsRealtime(
+            Mathf.Max(0f, warningSoundDuration)
+        );
+
+        if (warningAudioSource != null)
+            warningAudioSource.Stop();
+
+        warningSoundCoroutine = null;
+    }
+
+    void StopWarningSound()
+    {
+        if (warningSoundCoroutine != null)
+        {
+            StopCoroutine(warningSoundCoroutine);
+            warningSoundCoroutine = null;
+        }
+
+        if (warningAudioSource != null)
+            warningAudioSource.Stop();
     }
 
     void UpdateTimerUI()
@@ -114,6 +187,9 @@ public class LevelTimer : MonoBehaviour
     public void StopTimer()
     {
         isRunning = false;
+
+        StopWarningSound();
+
         UpdateTimerUI();
     }
 
@@ -125,6 +201,10 @@ public class LevelTimer : MonoBehaviour
 
     public void ResetTimer()
     {
+        StopWarningSound();
+
+        warningPlayed = false;
+
         remainingTime = Mathf.Max(0f, startingTime);
         timeExpired = false;
         isRunning = true;
@@ -135,5 +215,10 @@ public class LevelTimer : MonoBehaviour
     public int GetRemainingSeconds()
     {
         return Mathf.FloorToInt(remainingTime);
+    }
+
+    void OnDisable()
+    {
+        StopWarningSound();
     }
 }

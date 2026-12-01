@@ -22,12 +22,17 @@ public class MonCollectible : MonoBehaviour
             return;
 
         if (playerHealth.isDead ||
-            playerMoney.rewardsCollected)
+            playerMoney.rewardsCollected ||
+            value <= 0)
             return;
 
         collected = true;
 
         playerMoney.AddMons(value);
+
+        // Play collection sound
+        if (SoundManager.Instance != null)
+            SoundManager.Instance.PlayMonCollected();
 
         Destroy(gameObject);
     }

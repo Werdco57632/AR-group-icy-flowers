@@ -1,4 +1,3 @@
-
 using UnityEngine;
 using UnityEngine.EventSystems;
 using System.Collections.Generic;
@@ -21,6 +20,7 @@ public class PlatformDrop : MonoBehaviour
 
     private bool isConfirmed = false;
     private bool hasDropped = false;
+    private bool hasPlayedImpact = false;
 
     private HashSet<EnemyHealth> damagedEnemies =
         new HashSet<EnemyHealth>();
@@ -128,6 +128,7 @@ public class PlatformDrop : MonoBehaviour
             return;
 
         hasDropped = true;
+        hasPlayedImpact = false;
 
         dropStartHeight = transform.position.y;
 
@@ -162,6 +163,15 @@ public class PlatformDrop : MonoBehaviour
     {
         if (!hasDropped)
             return;
+
+        // Play impact sound once per dropped platform
+        if (!hasPlayedImpact && downwardSpeed > 0.1f)
+        {
+            hasPlayedImpact = true;
+
+            if (SoundManager.Instance != null)
+                SoundManager.Instance.PlayPlatformImpact();
+        }
 
         EnemyHealth enemy =
             collision.collider.GetComponentInParent<EnemyHealth>();

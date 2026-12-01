@@ -1,4 +1,3 @@
-
 using UnityEngine;
 using System.Collections;
 
@@ -25,27 +24,64 @@ public class EnemyHealth : MonoBehaviour
 
     private Vector3 originalScale;
     private Rigidbody trappingPlatform;
+    private Spooker spooker;
 
     void Start()
     {
+        spooker = GetComponent<Spooker>();
+
+        // Assign health based on enemy type.
+        if (spooker != null)
+            maxHealth = 2;
+        else if (GetComponent<Icyrbo>() != null ||
+                 GetComponent<Fairyco>() != null)
+            maxHealth = 1;
+
         currentHealth = maxHealth;
         originalScale = transform.localScale;
     }
 
     public void Squish(Rigidbody platform, float platformWeight)
     {
-        if (isDead || isSquished)
+        if (isDead)
+            return;
+
+        // A dropped platform instantly kills Spooker,
+        // even if he is already squished.
+        if (spooker != null && platform != null)
+        {
+            StopAllCoroutines();
+
+            currentHealth = 0;
+            isSquished = true;
+            isTrapped = false;
+
+            ApplySquishScale();
+
+            if (SoundManager.Instance != null)
+                SoundManager.Instance.PlaySquish();
+
+            StartCoroutine(Die());
+
+            return;
+        }
+
+        if (isSquished)
             return;
 
         currentHealth = Mathf.Max(0, currentHealth - 1);
 
         isSquished = true;
 
-        transform.localScale = new Vector3(
-            originalScale.x,
-            originalScale.y * squishScale,
-            originalScale.z
-        );
+        ApplySquishScale();
+
+        // Spooker deploys spikes after surviving damage.
+        if (spooker != null && currentHealth > 0)
+            spooker.DeploySpikes();
+
+        // Only play squish sound for platform attacks.
+        if (platform != null && SoundManager.Instance != null)
+            SoundManager.Instance.PlaySquish();
 
         Debug.Log(gameObject.name + " got squished! HP: "
             + currentHealth);
@@ -63,13 +99,21 @@ public class EnemyHealth : MonoBehaviour
         StartCoroutine(Recover());
     }
 
+    void ApplySquishScale()
+    {
+        transform.localScale = new Vector3(
+            originalScale.x,
+            originalScale.y * squishScale,
+            originalScale.z
+        );
+    }
+
     IEnumerator Recover()
     {
         yield return new WaitForSeconds(squishDuration);
 
         if (!isTrapped && trappingPlatform != null)
         {
-            // Strong enemies push the platform upward
             trappingPlatform.AddForce(
                 Vector3.up * strength * 2f,
                 ForceMode.Impulse
@@ -94,7 +138,6 @@ public class EnemyHealth : MonoBehaviour
             yield return null;
         }
 
-        // Play bouncy recovery animation
         yield return StartCoroutine(UnsquishAnimation());
 
         isSquished = false;
@@ -112,7 +155,6 @@ public class EnemyHealth : MonoBehaviour
 
         while (elapsed < unsquishDuration)
         {
-            // Stop recovering if the platform returns
             if (PlatformAbove())
             {
                 transform.localScale = startingScale;
@@ -203,6 +245,9 @@ public class EnemyHealth : MonoBehaviour
     IEnumerator Die()
     {
         isDead = true;
+
+        if (SoundManager.Instance != null)
+            SoundManager.Instance.PlayEnemyDefeated();
 
         Debug.Log(gameObject.name + " McDied!");
 

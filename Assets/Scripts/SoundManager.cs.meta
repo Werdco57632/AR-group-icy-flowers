@@ -1,0 +1,43 @@
+fileFormatVersion: 2
+guid: 784138ccbefa6da4aab29abdf2d05c67
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences:
+  - enemyBonk: {fileID: 8300000, guid: e66fbb781930bac4a8afe47d291089eb, type: 3}
+  - enemySquish: {fileID: 8300000, guid: e66fbb781930bac4a8afe47d291089eb, type: 3}
+  - enemyDefeated: {fileID: 8300000, guid: 3db23dbc1cfbd2d45b19e529380daa67, type: 3}
+  - damageTaken: {fileID: 8300000, guid: e66fbb781930bac4a8afe47d291089eb, type: 3}
+  - playerDeath: {fileID: 8300000, guid: e6682ed06ef52fe40a2d86bc23867945, type: 3}
+  - playerRespawn: {fileID: 8300000, guid: 6239a00fdb3e6bb41901fb5c12e879ce, type: 3}
+  - comboBanked: {instanceID: 0}
+  - jump: {fileID: 8300000, guid: bb446b6c0fac1d14e9e32e55c8b10464, type: 3}
+  - landing: {instanceID: 0}
+  - clothesline: {fileID: 8300000, guid: eb7286d132428a2498f079828906aba8, type: 3}
+  - monCollected: {fileID: 8300000, guid: 105a6067cd1867443b25a5e3a401413a, type: 3}
+  - handDetected: {fileID: 8300000, guid: 90b4ee6fa97e38e4ba2b7f9fc70f973d, type: 3}
+  - gestureRecognized: {fileID: 8300000, guid: a92c441f619ca034fb9fb8909edfb8e1, type: 3}
+  - platformSummoned: {fileID: 8300000, guid: a92c441f619ca034fb9fb8909edfb8e1, type: 3}
+  - platformImpact: {fileID: 8300000, guid: fbf1a611935255747bcc20c72c65cbb6, type: 3}
+  - peaceSign: {fileID: 8300000, guid: ecd5aaf95ed63d2409ce099a57d7fe97, type: 3}
+  - pointUp: {fileID: 8300000, guid: 45f1b1c46e6f23f4dafea3218987f685, type: 3}
+  - gestureCanceled: {fileID: 8300000, guid: daa0ed786cf2a5c418ea634038e8c2fc, type: 3}
+  - gestureUnavailable: {fileID: 8300000, guid: 99e9c40a2a247ad4a9fae983f7cc5411,
+      type: 3}
+  - goalReached: {fileID: 8300000, guid: c02b77bcc66e29f4185b3103d31980c3, type: 3}
+  - checkpointActivated: {fileID: 8300000, guid: 18773ffc4d79c9342a745f1cc5eace64,
+      type: 3}
+  - timerWarning: {fileID: 8300000, guid: dc6f7cd0f85d6e3429d5ea0bb6704927, type: 3}
+  - newHighScore: {fileID: 8300000, guid: 66aa82828ce48bf4cb1cf52738c8f385, type: 3}
+  - buttonPressed: {fileID: 8300000, guid: 0ce3d2ea12f388f4a8414e7b3ce3622d, type: 3}
+  - itemAdded: {fileID: 8300000, guid: 18773ffc4d79c9342a745f1cc5eace64, type: 3}
+  - itemRemoved: {fileID: 8300000, guid: 18773ffc4d79c9342a745f1cc5eace64, type: 3}
+  - purchaseSuccessful: {fileID: 8300000, guid: dbb31333ab6ee7b42a6253c6ee2ae2b5,
+      type: 3}
+  - dialogueBlip: {instanceID: 0}
+  - resultsTick: {fileID: 8300000, guid: 105a6067cd1867443b25a5e3a401413a, type: 3}
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

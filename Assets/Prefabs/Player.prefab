@@ -277,8 +277,15 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerMovement
   moveSpeed: 5
+  runSpeed: 9
+  runDelay: 1
   jumpForce: 7
+  acceleration: 12
+  deceleration: 18
   knockbackDuration: 0.2
+  clotheslineJumpForce: 7
+  regrabCooldown: 0.25
+  isOnClothesline: 0
   animator: {fileID: 7608753274435126252}
 --- !u!114 &7351712913572610554
 MonoBehaviour:
@@ -292,6 +299,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5962806c9087a73488b6ea87f113b2b1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerRespawn
+  currentCheckpoint: {fileID: 0}
 --- !u!114 &5469199670034266503
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -322,6 +330,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerHealth
   maxHealth: 3
   currentHealth: 0
+  coloredPencils: 0
   invincibilityDuration: 1.5
   flashInterval: 0.1
   spriteRenderer: {fileID: 0}
@@ -373,13 +382,24 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b148bdad55702d74abfcef4733aa5d5a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerMoney
-  scoreToMonsRate: 0.1
+  pointsPerSecond: 10
+  pointsPerMon: 100
+  pointsPerUnusedGesture: 200
+  pointsLostPerDeath: 500
+  pointsPerRewardMon: 100
   deathPenalty: 0.1
-  maximumTimeBonus: 100
   levelMons: 0
   walletMons: 0
-  scoreBonus: 0
+  hasInsurance: 0
+  insuredDeaths: 0
+  uninsuredDeaths: 0
+  combatScore: 0
   timeBonus: 0
+  monsBonus: 0
+  unusedGestures: 0
+  gestureBonus: 0
+  deathScorePenalty: 0
+  totalScore: 0
   totalMonsEarned: 0
   totalMonsLost: 0
   finalReward: 0

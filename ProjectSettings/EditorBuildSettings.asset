@@ -12,6 +12,10 @@ EditorBuildSettings:
     path: Assets/Scenes/Level1_Village.unity
     guid: dbf86aa1811b82848904540a07303790
   m_configObjects:
+    UnityEditor.XR.ARCore.ARCoreSettings: {fileID: 11400000, guid: b6486d69fd9efa546bbd381171132503,
+      type: 2}
+    com.unity.xr.arfoundation.simulation_settings: {fileID: 11400000, guid: 239be3b9f0ea13141ade294676b8d663,
+      type: 2}
     com.unity.xr.management.loader_settings: {fileID: 11400000, guid: a4cf535f672aec24ca3687ae24802885,
       type: 2}
   m_UseUCBPForAssetBundles: 0

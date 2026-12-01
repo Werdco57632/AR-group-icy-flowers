@@ -69,6 +69,10 @@ public class PlayerHealth : MonoBehaviour
             return false;
         }
 
+        // Play damage sound for nonfatal hits
+        if (SoundManager.Instance != null)
+            SoundManager.Instance.PlayDamage();
+
         BeginInvincibility();
 
         return true;
@@ -156,6 +160,9 @@ public class PlayerHealth : MonoBehaviour
 
     public void OnPlayerDeath()
     {
+        if (isDead)
+            return;
+
         StopInvincibility();
 
         if (playerCombo != null)
@@ -166,6 +173,10 @@ public class PlayerHealth : MonoBehaviour
 
         ClearColoredPencils();
 
+        // Play death jingle
+        if (SoundManager.Instance != null)
+            SoundManager.Instance.PlayDeath();
+
         Debug.Log("Sketchsia McDied!");
     }
 
@@ -175,6 +186,10 @@ public class PlayerHealth : MonoBehaviour
         isDead = false;
 
         ClearColoredPencils();
+
+        // Play respawn sound
+        if (SoundManager.Instance != null)
+            SoundManager.Instance.PlayRespawn();
 
         BeginInvincibility();
 

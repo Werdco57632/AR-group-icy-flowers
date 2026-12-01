@@ -9,6 +9,10 @@ public class LevelExit : MonoBehaviour
     public ResultsUI resultsUI;
     public PlatformPlacementManager platformManager;
 
+    [Header("Music")]
+    public AudioSource villageMusic;
+    public AudioSource victoryShopMusic;
+
     [Header("Level Settings")]
     public string levelID;
 
@@ -73,8 +77,15 @@ public class LevelExit : MonoBehaviour
 
         levelCompleted = true;
 
-        // Stop the countdown.
+        // Stop the countdown and warning sound.
         levelTimer.StopTimer();
+
+        // Switch from Village to Victory/Shop music.
+        SwitchMusic();
+
+        // Play level completion sound.
+        if (SoundManager.Instance != null)
+            SoundManager.Instance.PlayGoal();
 
         remainingSeconds =
             levelTimer.GetRemainingSeconds();
@@ -139,6 +150,20 @@ public class LevelExit : MonoBehaviour
         }
 
         onLevelCompleted?.Invoke();
+    }
+
+    void SwitchMusic()
+    {
+        if (villageMusic != null)
+            villageMusic.Stop();
+
+        if (victoryShopMusic != null)
+        {
+            victoryShopMusic.loop = true;
+
+            if (!victoryShopMusic.isPlaying)
+                victoryShopMusic.Play();
+        }
     }
 
     void SaveHighScore()

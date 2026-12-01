@@ -82,6 +82,10 @@ public class ShopCart : MonoBehaviour
 
         cart.Add(item);
 
+        // Play item added sound.
+        if (SoundManager.Instance != null)
+            SoundManager.Instance.PlayItemAdded();
+
         ArrangeBasket();
 
         ShowMessage("");
@@ -97,6 +101,10 @@ public class ShopCart : MonoBehaviour
         }
 
         cart.Remove(item);
+
+        // Play item removed sound.
+        if (SoundManager.Instance != null)
+            SoundManager.Instance.PlayItemRemoved();
 
         item.ReturnToShelf();
 
@@ -190,6 +198,10 @@ public class ShopCart : MonoBehaviour
 
         processingCheckout = false;
 
+        // Play successful purchase sound.
+        if (SoundManager.Instance != null)
+            SoundManager.Instance.PlayPurchase();
+
         ShowMessage(
             "Thank you for shopping!"
         );
@@ -236,6 +248,13 @@ public class ShopCart : MonoBehaviour
     {
         if (processingCheckout)
             return;
+
+        // Play removal sound once for the entire basket.
+        if (cart.Count > 0 &&
+            SoundManager.Instance != null)
+        {
+            SoundManager.Instance.PlayItemRemoved();
+        }
 
         foreach (ShopItem item in cart)
         {

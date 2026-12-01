@@ -1,4 +1,3 @@
-
 using UnityEngine;
 using UnityEngine.EventSystems;
 
@@ -44,11 +43,10 @@ public class PlatformPlacementManager : MonoBehaviour
 
     void Update()
     {
-        // Detect when the hand first opens
-        if (isOpenHand && !wasOpenHand &&
-            platformCount > 0 && !isPlacingPlatform)
+        // Manual gesture testing in the Inspector
+        if (isOpenHand && !wasOpenHand)
         {
-            StartPlacement();
+            OnOpenHandDetected();
         }
 
         wasOpenHand = isOpenHand;
@@ -58,6 +56,24 @@ public class PlatformPlacementManager : MonoBehaviour
             HandleDragging();
             HandleRotation();
             UpdateRotationUI();
+        }
+    }
+
+    // Called by HandGestures when Open Hand is recognized
+    public void OnOpenHandDetected()
+    {
+        if (!isActiveAndEnabled ||
+            isPlacingPlatform ||
+            Time.timeScale <= 0f)
+            return;
+
+        if (platformCount > 0)
+        {
+            StartPlacement();
+        }
+        else if (SoundManager.Instance != null)
+        {
+            SoundManager.Instance.PlayGestureUnavailable();
         }
     }
 
@@ -100,6 +116,9 @@ public class PlatformPlacementManager : MonoBehaviour
             platformCollider2D.enabled = false;
 
         ShowPlacementUI();
+
+        if (SoundManager.Instance != null)
+            SoundManager.Instance.PlayPlatformSummoned();
 
         Debug.Log("Platform placement started!");
     }
@@ -354,7 +373,7 @@ public class PlatformPlacementManager : MonoBehaviour
         if (platformCollider2D != null)
             platformCollider2D.enabled = true;
 
-        // NEW: Enable double-tap dropping
+        // Enable double-tap dropping
         PlatformDrop platformDrop =
             previewPlatform.GetComponent<PlatformDrop>();
 
@@ -396,6 +415,9 @@ public class PlatformPlacementManager : MonoBehaviour
 
         // Resume gameplay without spending a platform
         Time.timeScale = previousTimeScale;
+
+        if (SoundManager.Instance != null)
+            SoundManager.Instance.PlayGestureCanceled();
 
         Debug.Log("Placement cancelled!");
     }

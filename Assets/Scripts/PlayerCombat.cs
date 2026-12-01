@@ -17,8 +17,10 @@ public class PlayerCombat : MonoBehaviour
     private PlayerMovement playerMovement;
     private PlayerCombo playerCombo;
     private Rigidbody rb;
+    private Collider playerCollider;
 
     private float previousVerticalSpeed;
+    private float lastHarmlessBumpTime = -10f;
 
     void Awake()
     {
@@ -26,6 +28,7 @@ public class PlayerCombat : MonoBehaviour
         playerMovement = GetComponent<PlayerMovement>();
         playerCombo = GetComponent<PlayerCombo>();
         rb = GetComponent<Rigidbody>();
+        playerCollider = GetComponent<Collider>();
     }
 
     void FixedUpdate()
@@ -34,6 +37,16 @@ public class PlayerCombat : MonoBehaviour
     }
 
     void OnCollisionEnter(Collision collision)
+    {
+        HandleEnemyCollision(collision);
+    }
+
+    void OnCollisionStay(Collision collision)
+    {
+        HandleEnemyCollision(collision);
+    }
+
+    void HandleEnemyCollision(Collision collision)
     {
         if (playerHealth.isDead)
             return;
@@ -44,11 +57,27 @@ public class PlayerCombat : MonoBehaviour
         if (enemy == null || enemy.isDead)
             return;
 
-        if (IsStomp(collision))
+        Spooker spooker = enemy.GetComponent<Spooker>();
+        Fairyco fairyco = enemy.GetComponent<Fairyco>();
+
+        bool canStomp =
+            spooker == null ||
+            !spooker.SpikesDeployed ||
+            enemy.isSquished;
+
+        bool stomp = fairyco != null
+            ? IsFairycoStomp(collision)
+            : IsStomp(collision);
+
+        // Stomping takes priority over contact damage.
+        if (stomp && canStomp)
         {
             if (!enemy.isSquished)
             {
                 enemy.Squish(null, 0f);
+
+                if (SoundManager.Instance != null)
+                    SoundManager.Instance.PlayBonk();
 
                 if (playerCombo != null)
                     playerCombo.RegisterStomp(enemy);
@@ -56,19 +85,11 @@ public class PlayerCombat : MonoBehaviour
                 Debug.Log("ENEMY GOT BONKED!");
             }
 
-            playerMovement.StompBounce(
-                stompBounceForce
-            );
-
+            playerMovement.StompBounce(stompBounceForce);
             return;
         }
 
-        CheckEnemyContact(collision);
-    }
-
-    void OnCollisionStay(Collision collision)
-    {
-        CheckEnemyContact(collision);
+        CheckEnemyContact(enemy, spooker, fairyco);
     }
 
     bool IsStomp(Collision collision)
@@ -85,19 +106,82 @@ public class PlayerCombat : MonoBehaviour
         return false;
     }
 
-    void CheckEnemyContact(Collision collision)
+    bool IsFairycoStomp(Collision collision)
     {
-        if (playerHealth.isDead ||
-            playerHealth.isInvincible)
-            return;
+        if (IsStomp(collision))
+            return true;
 
-        EnemyHealth enemy =
-            collision.collider.GetComponentInParent<EnemyHealth>();
+        if (playerCollider == null)
+            return false;
 
-        if (enemy == null)
-            return;
+        Bounds playerBounds = playerCollider.bounds;
+        Bounds enemyBounds = collision.collider.bounds;
 
+        // Fairyco must be underneath Sketchsia.
+        if (playerBounds.center.y <= enemyBounds.center.y)
+            return false;
+
+        // Use relative movement because Fairyco can fly upward.
+        float relativeVerticalSpeed =
+            collision.relativeVelocity.y;
+
+        bool movingTogether =
+            previousVerticalSpeed < -minimumFallSpeed ||
+            relativeVerticalSpeed < -minimumFallSpeed;
+
+        if (!movingTogether)
+            return false;
+
+        foreach (ContactPoint contact in collision.contacts)
+        {
+            bool nearFeet =
+                contact.point.y <= playerBounds.min.y +
+                playerBounds.size.y * 0.3f;
+
+            bool nearHead =
+                contact.point.y >= enemyBounds.center.y;
+
+            bool upwardContact =
+                contact.normal.y > 0.1f;
+
+            if (nearFeet && nearHead && upwardContact)
+                return true;
+        }
+
+        return false;
+    }
+
+    void CheckEnemyContact(
+        EnemyHealth enemy,
+        Spooker spooker,
+        Fairyco fairyco)
+    {
         if (enemy.isDead || enemy.isSquished)
+            return;
+
+        // Calm Spooker: harmless bump.
+        if (spooker != null && !spooker.SpikesDeployed)
+        {
+            lastHarmlessBumpTime = Time.fixedTime;
+
+            spooker.DeploySpikes();
+            KnockAway(enemy);
+
+            Debug.Log("SPOOKER GOT SPOOKED!");
+
+            return;
+        }
+
+        // Grace period after activating spikes.
+        if (spooker != null &&
+            Time.fixedTime - lastHarmlessBumpTime < 0.2f)
+            return;
+
+        // Fairyco only damages during a swoop.
+        if (fairyco != null && !fairyco.IsSwooping)
+            return;
+
+        if (playerHealth.isInvincible)
             return;
 
         bool damageTaken =
@@ -105,17 +189,25 @@ public class PlayerCombat : MonoBehaviour
 
         if (damageTaken)
         {
-            float direction =
-                transform.position.x >=
-                enemy.transform.position.x ? 1f : -1f;
+            if (spooker != null)
+                spooker.PlaySpikeHit();
 
-            playerMovement.ApplyKnockback(
-                direction,
-                horizontalKnockback,
-                verticalKnockback
-            );
+            KnockAway(enemy);
 
             Debug.Log("SKETCHSIA GOT BONKED!");
         }
+    }
+
+    void KnockAway(EnemyHealth enemy)
+    {
+        float direction =
+            transform.position.x >=
+            enemy.transform.position.x ? 1f : -1f;
+
+        playerMovement.ApplyKnockback(
+            direction,
+            horizontalKnockback,
+            verticalKnockback
+        );
     }
 }
