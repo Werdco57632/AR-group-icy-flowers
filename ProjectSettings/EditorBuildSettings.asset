@@ -8,9 +8,15 @@ EditorBuildSettings:
   - enabled: 0
     path: Assets/SamplesResources/Scenes/0-Main.unity
     guid: a09cb257d566c489595b16ab37547666
-  - enabled: 1
+  - enabled: 0
     path: Assets/Scenes/Level1_Village.unity
     guid: dbf86aa1811b82848904540a07303790
+  - enabled: 1
+    path: Assets/Scenes/DemoTitle.unity
+    guid: 1ba894a5546b5dd40b60b6dd3c5f1fe2
+  - enabled: 1
+    path: Assets/Scenes/Level1_official.unity
+    guid: 9cfce954a75c4c94f982811f684f2ff3
   m_configObjects:
     UnityEditor.XR.ARCore.ARCoreSettings: {fileID: 11400000, guid: b6486d69fd9efa546bbd381171132503,
       type: 2}

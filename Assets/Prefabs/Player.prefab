@@ -279,7 +279,7 @@ MonoBehaviour:
   moveSpeed: 5
   runSpeed: 9
   runDelay: 1
-  jumpForce: 7
+  jumpForce: 7.5
   acceleration: 12
   deceleration: 18
   knockbackDuration: 0.2

@@ -7,9 +7,17 @@ public class PlatformPlacementManager : MonoBehaviour
     public bool isOpenHand = false;
     private bool wasOpenHand = false;
 
+    [Header("Testing")]
+    public bool keyboardPreview = true;
+    public KeyCode previewKey = KeyCode.H;
+
     [Header("Platform Settings")]
     public GameObject platformPrefab;
     public int platformCount = 3;
+
+    [Header("Spawn Position")]
+    public Transform player;
+    public Vector3 spawnOffset = new Vector3(0f, 2f, 0f);
 
     [Header("Dragging")]
     public Camera gameCamera;
@@ -39,10 +47,28 @@ public class PlatformPlacementManager : MonoBehaviour
     void Start()
     {
         HidePlacementUI();
+
+        if (player == null)
+        {
+            PlayerMovement movement =
+                FindFirstObjectByType<PlayerMovement>();
+
+            if (movement != null)
+                player = movement.transform;
+        }
+
+        if (gameCamera == null)
+            gameCamera = Camera.main;
     }
 
     void Update()
     {
+        // Keyboard testing
+        if (keyboardPreview && Input.GetKeyDown(previewKey))
+        {
+            OnOpenHandDetected();
+        }
+
         // Manual gesture testing in the Inspector
         if (isOpenHand && !wasOpenHand)
         {
@@ -59,7 +85,6 @@ public class PlatformPlacementManager : MonoBehaviour
         }
     }
 
-    // Called by HandGestures when Open Hand is recognized
     public void OnOpenHandDetected()
     {
         if (!isActiveAndEnabled ||
@@ -85,6 +110,12 @@ public class PlatformPlacementManager : MonoBehaviour
             return;
         }
 
+        if (player == null)
+        {
+            Debug.LogWarning("Player reference is missing!");
+            return;
+        }
+
         isPlacingPlatform = true;
         isDragging = false;
         rotatingLeft = false;
@@ -94,10 +125,13 @@ public class PlatformPlacementManager : MonoBehaviour
         previousTimeScale = Time.timeScale;
         Time.timeScale = 0f;
 
-        // Spawn temporary platform
+        // Spawn relative to the player's current position
+        Vector3 spawnPosition = player.position + spawnOffset;
+        spawnPosition.z = 0f;
+
         previewPlatform = Instantiate(
             platformPrefab,
-            new Vector3(0f, 0f, 0f),
+            spawnPosition,
             Quaternion.identity
         );
 
@@ -149,7 +183,7 @@ public class PlatformPlacementManager : MonoBehaviour
             }
         }
 
-        // Mouse controls for Unity testing
+        // Mouse controls
         else
         {
             if (Input.GetMouseButtonDown(0))
@@ -180,7 +214,6 @@ public class PlatformPlacementManager : MonoBehaviour
             worldPosition.y
         );
 
-        // Only drag when touching near the platform
         if (Vector2.Distance(
             platformPosition, pointerPosition) < 2f)
         {
@@ -201,7 +234,6 @@ public class PlatformPlacementManager : MonoBehaviour
 
         Vector3 newPosition = worldPosition + dragOffset;
 
-        // Keep the platform at its original depth
         newPosition.z = previewPlatform.transform.position.z;
 
         previewPlatform.transform.position = newPosition;
@@ -241,7 +273,6 @@ public class PlatformPlacementManager : MonoBehaviour
                 fingerId);
     }
 
-    // Make rotation arrows follow the platform
     void UpdateRotationUI()
     {
         if (rotationUI == null || gameCamera == null)
@@ -256,7 +287,6 @@ public class PlatformPlacementManager : MonoBehaviour
             screenPosition + rotationUIOffset;
     }
 
-    // Single-click rotation
     public void RotateLeft()
     {
         if (!isPlacingPlatform || previewPlatform == null)
@@ -277,7 +307,6 @@ public class PlatformPlacementManager : MonoBehaviour
         );
     }
 
-    // Press-and-hold rotation
     public void StartRotateLeft()
     {
         if (!isPlacingPlatform || previewPlatform == null)
@@ -328,7 +357,6 @@ public class PlatformPlacementManager : MonoBehaviour
         }
     }
 
-    // Show all placement controls
     void ShowPlacementUI()
     {
         if (rotationUI != null)
@@ -341,7 +369,6 @@ public class PlatformPlacementManager : MonoBehaviour
             cancelButton.SetActive(true);
     }
 
-    // Hide all placement controls
     void HidePlacementUI()
     {
         if (rotationUI != null)
@@ -359,21 +386,18 @@ public class PlatformPlacementManager : MonoBehaviour
         if (!isPlacingPlatform || previewPlatform == null)
             return;
 
-        // Enable 3D collision
         Collider platformCollider =
             previewPlatform.GetComponent<Collider>();
 
         if (platformCollider != null)
             platformCollider.enabled = true;
 
-        // Enable 2D collision
         Collider2D platformCollider2D =
             previewPlatform.GetComponent<Collider2D>();
 
         if (platformCollider2D != null)
             platformCollider2D.enabled = true;
 
-        // Enable double-tap dropping
         PlatformDrop platformDrop =
             previewPlatform.GetComponent<PlatformDrop>();
 
@@ -392,7 +416,6 @@ public class PlatformPlacementManager : MonoBehaviour
 
         HidePlacementUI();
 
-        // Resume gameplay
         Time.timeScale = previousTimeScale;
 
         Debug.Log("Platform placed!");
@@ -413,7 +436,6 @@ public class PlatformPlacementManager : MonoBehaviour
 
         HidePlacementUI();
 
-        // Resume gameplay without spending a platform
         Time.timeScale = previousTimeScale;
 
         if (SoundManager.Instance != null)

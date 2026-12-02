@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: VuforiaConfiguration
   m_EditorClassIdentifier: Vuforia.Unity.Engine.dll::Vuforia.VuforiaConfiguration
   vuforia:
-    vuforiaLicenseKey: 
-    ufoLicenseKey: QVhiM0Y1Ly8vLy8vQUFBQUtPbnFIeHJFSGs1N3VrMlg4U050eVBzK2pkOFZxMDhrazlwYjBsYS9aZUIxQlV1ckZWcWt0ZllSQWpnT2tIRlY2VzdOMDRTRjNYRUhmbTF5L1BnYlB4eWdHWEF6RUNheXowc3dyNVNYa2ozdERuRjhka1FpOHRscHdkMDcrcEJEY1FjTjNJcUM1bEgwOTYzQkdZdjRsQStRb0hSQU9nRGthelp5TlY0WHVwWU9EaE05NWw5bXAzbnBDMjM5MWZBWXBFdEdiL2loTDNab3N4b25ZblhjK1JtSS9wLzRoTDIwVGhmTXR6WFJNYkpUTXZLZzJoQ0N0TEJXNEptZ0pSOUtSdStzQWM3QjVNOWFFMGVHQ1dUT1VRSUUweEpiZC9ZL2cvS29iNDhBRXdQOGFwbWR5NmRWU0FHU2psVzRZY2FEU2Zud3J1ZHhucVNmSUZiajNTUnIzM0lKVlFIaW1rL0oyOGNFeDdyekcySXg=
+    vuforiaLicenseKey: AZrQXQH/////AAABmTywUmlcKU9ugVLsvNDImIY4CMqctWIHeIBOPw0Z8hAVFEPjqFekhwDDkaSirV4Yn9cRQZ40OcoD3OXcy69CKIEFGdmdPMiaSb4rt131nH8M2dek+EaA5DrtrYhjO0C+yuHG4t+sl5Q2BuMNb/fENWDLGlOyDLy9xViSyHZKvut6iUY5Bg/LRf44Bc/eYZKQ6LD1rGCiYR/DdAdrhmBDnkChBM0iFK8Xt3FBzCPSo25HuwrcNCtoidDopJhdQmDvW8gJwic8C7a5Etf+yFLFPU+BA8FQ/jggCxsTKMjy5qyoJvprzz7g3GmKztQcsESUdeuBe2CALdMTcMUqaW8ngLJTCNzHwNaa6QftFmHEdaZU
+    ufoLicenseKey: QVNmR0gwbi8vLy8vQUFBQUtDUWIvZVNSQkUzMWdzK1NDazE5Vi94TmtGTUNidGtkdUdkNUhvcmwvTEg4emhOWkVrKzVpK3RIRmJhaEdzVUJQZGNUZjFGYnl4cFBzSmNCT0FqWEpiR2hyd2dTYlR1QlllODh4dEZ0dVlEWHluYUYxcU9La3FvdHlla0pZdU52QWVhQTZWc2tLYUR0Y0w1K3BORkpIY3hTQklZeDZxWjg1SFAyeHlKbW9qc051UDdXdG5hVTVXcXA5bUJHckdlVzRNMjk0SXJNS21oakJJdmFURHlVZGduNEZtTVNvVGcweWhCQWQyRlB4VVJaWCtkRHZUMW1GVEtvUWpJcGVHNC9zOEpGWDlqRnRQaWhOOE1tRmMrWmUvWTdKTmxBWFdWcVhDT2ZmcnJjNnptcVdZajhvQUduWGNUNXIrYUlHSXdZODZQa1dBejByVWYvcGVoZ1FGZ2tYSWIyMXQvZnl4b3Zqb01jQ0ZGK2pQS20=
     delayedInitialization: 0
     cameraFocusModeSetting: 2
     cameraDeviceModeSetting: -1
@@ -23,7 +23,7 @@ MonoBehaviour:
     modelTargetRecoWhileExtendedTracked: 1
     shareRecordingsInITunes: 0
     logLevel: 0
-    version: 1.0.0
+    version: 11.4.4
     eulaAcceptedVersions: '{"Values":["11.4","8.5","0.0"]}'
   database:
     disableModelExtraction: 0
@@ -46,7 +46,7 @@ MonoBehaviour:
     autoStartTracker: 1
     arcoreRequirement: 1
     autoImportArcore: 1
-    thirdPartyARCoreClientDetected: 0
+    thirdPartyARCoreClientDetected: 1
   playmode:
     mRecordingPath: 
     playModeType: 0
